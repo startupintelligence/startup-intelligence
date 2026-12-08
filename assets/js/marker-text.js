@@ -61,16 +61,16 @@
     }
     function render(){under.replaceChildren();over.replaceChildren();strokes.forEach((s,i)=>{
       const layer=s.under?under:over,id=`marker-${rootIndex}-${i}`,mask=svgEl('mask',{id,maskUnits:'userSpaceOnUse',x:-maskSpan/2,y:-maskSpan/2,width:maskSpan,height:maskSpan});
-      const pen=svgEl('path',{d:s.pen,fill:'none',stroke:'white','stroke-width':s.penWidth,'stroke-linecap':s.under?'butt':'round','stroke-linejoin':'round','stroke-dasharray':s.length+1,'stroke-dashoffset':s.length+1,'class':'marker-pen'});
+      const pen=svgEl('path',{d:s.pen,fill:'none',stroke:'white','stroke-width':s.penWidth,'stroke-linecap':s.under?'butt':'round','stroke-linejoin':'round','stroke-dasharray':s.length+1,'stroke-dashoffset':s.length+1,'class':'marker-pen','data-stroke-index':i});
       mask.append(pen);
       const ink=svgEl('path',{d:s.shape,fill:s.color,'fill-opacity':s.alpha,mask:`url(#${id})`});layer.append(mask,ink);
     });}
-    function animate(){armed=true;const pens=[...root.querySelectorAll('.marker-pen')];pens.forEach((pen,i)=>{const s=strokes[i];if(reduced){pen.setAttribute('stroke-dashoffset','0');return;}pen.style.transition=`stroke-dashoffset ${s.duration}ms ${ease} ${s.delay}ms`;requestAnimationFrame(()=>pen.setAttribute('stroke-dashoffset','0'));});clearTimeout(doneTimer);doneTimer=setTimeout(()=>{root.classList.add('marker-text-drawn');if(replay)replay.hidden=false;root.dispatchEvent(new CustomEvent('markertext:drawn'));},reduced?0:strokes.reduce((n,s)=>Math.max(n,s.delay+s.duration),0));}
+    function animate(){armed=true;const pens=[...root.querySelectorAll('.marker-pen')].sort((a,b)=>Number(a.dataset.strokeIndex)-Number(b.dataset.strokeIndex));pens.forEach((pen)=>{const s=strokes[Number(pen.dataset.strokeIndex)];if(reduced){pen.setAttribute('stroke-dashoffset','0');return;}pen.style.transition=`stroke-dashoffset ${s.duration}ms ${ease} ${s.delay}ms`;requestAnimationFrame(()=>pen.setAttribute('stroke-dashoffset','0'));});clearTimeout(doneTimer);doneTimer=setTimeout(()=>{root.classList.add('marker-text-drawn');if(replay)replay.hidden=false;root.dispatchEvent(new CustomEvent('markertext:drawn'));},reduced?0:strokes.reduce((n,s)=>Math.max(n,s.delay+s.duration),0));}
     function reveal(){if(drawn)return;drawn=true;armed=false;render();requestAnimationFrame(()=>requestAnimationFrame(animate));}
     function reset(){clearTimeout(doneTimer);drawn=false;armed=false;root.classList.remove('marker-text-drawn');if(replay)replay.hidden=true;render();requestAnimationFrame(()=>requestAnimationFrame(()=>{drawn=true;animate();}));}
     if(replay)replay.addEventListener('click',reset);
-    measure();if('ResizeObserver'in window)new ResizeObserver(()=>{measure();if(drawn){armed=true;render();}}).observe(root);
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+    measure();const remeasure=()=>{measure();if(drawn){armed=false;requestAnimationFrame(()=>requestAnimationFrame(animate));}};if('ResizeObserver'in window)new ResizeObserver(remeasure).observe(root);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
     if(reduced||!('IntersectionObserver'in window))reveal();else{const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){reveal();io.disconnect();}},{threshold:.6});io.observe(root);}
   });
 })();
