@@ -81,6 +81,13 @@
       const initialTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
       function setTheme(theme) {
         root.dataset.theme = theme;
+        const colorScheme = document.querySelector('meta[name="color-scheme"]') || (() => {
+          const meta = document.createElement('meta');
+          meta.name = 'color-scheme';
+          document.head.append(meta);
+          return meta;
+        })();
+        colorScheme.content = theme === 'light' ? 'light' : 'dark';
         const light = theme === 'light';
         if (themeButton) themeButton.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
         if (themeIcon) themeIcon.textContent = light ? '☾' : '☼';
