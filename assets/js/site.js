@@ -8,6 +8,13 @@
   const initial = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   const setTheme = theme => {
     root.dataset.theme = theme;
+    const colorScheme = document.querySelector('meta[name="color-scheme"]') || (() => {
+      const meta = document.createElement('meta');
+      meta.name = 'color-scheme';
+      document.head.append(meta);
+      return meta;
+    })();
+    colorScheme.content = theme === 'light' ? 'light' : 'dark';
     if (themeButton) { themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); themeButton.querySelector('.theme-label')?.replaceChildren(document.createTextNode(theme === 'dark' ? 'Light' : 'Dark')); }
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = theme === 'dark' ? '#070b11' : '#f5f8fc';
   };
@@ -34,7 +41,7 @@
     const query = (search?.value || '').trim().toLowerCase();
     const selected = category?.value || activeCategory;
     let visible = 0;
-    const ordered = [...cards].sort((a,b) => (sort?.value === 'name' ? a.dataset.name.localeCompare(b.dataset.name) : sort?.value === 'category' ? a.dataset.category.localeCompare(b.dataset.category) || a.dataset.name.localeCompare(b.dataset.name) : Number(b.dataset.featured) - Number(a.dataset.featured)));
+    const ordered = cards.toSorted((a,b) => (sort?.value === 'name' ? a.dataset.name.localeCompare(b.dataset.name) : sort?.value === 'category' ? a.dataset.category.localeCompare(b.dataset.category) || a.dataset.name.localeCompare(b.dataset.name) : Number(b.dataset.featured) - Number(a.dataset.featured)));
     ordered.forEach(card => {
       const matches = (selected === 'all' || card.dataset.category === selected) && (card.dataset.name + ' ' + card.dataset.category + ' ' + card.dataset.keywords).toLowerCase().includes(query);
       card.hidden = !matches; if (matches) visible++;
