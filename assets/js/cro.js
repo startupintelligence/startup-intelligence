@@ -10,6 +10,13 @@
   function applyTheme(theme, save = false) {
     if (!allowed.has(theme)) theme = 'light';
     root.dataset.theme = theme;
+    const colorScheme = document.querySelector('meta[name="color-scheme"]') || (() => {
+      const meta = document.createElement('meta');
+      meta.name = 'color-scheme';
+      document.head.append(meta);
+      return meta;
+    })();
+    colorScheme.content = theme === 'light' || theme === 'forest' ? 'light' : 'dark';
     selector.value = theme;
     if (metaThemeColor) metaThemeColor.setAttribute('content', colors[theme]);
     if (save) { try { localStorage.setItem('si-theme', theme); } catch {} }
@@ -60,7 +67,7 @@
   const form = document.querySelector('#discovery-form');
   if (!form) return;
   const steps = [...form.querySelectorAll('.wizard-step')];
-  const fill = form.querySelector('#progress-fill');
+  const progress = form.querySelector('#discovery-progress');
   const stepLabel = form.querySelector('#step-label');
   const back = form.querySelector('#back-button');
   const next = form.querySelector('#next-button');
@@ -72,8 +79,7 @@
   function showStep(n, moveFocus = false) {
     current = n;
     steps.forEach(el => { el.hidden = Number(el.dataset.step) !== n; });
-    fill.style.width = `${(n / steps.length) * 100}%`;
-    form.querySelector('.progress')?.setAttribute('aria-valuenow', String(n));
+    if (progress) { progress.max = steps.length; progress.value = n; }
     stepLabel.textContent = `STEP ${n} OF ${steps.length}`;
     const legend = steps.find(el => Number(el.dataset.step) === n)?.querySelector('legend');
     if (moveFocus && legend) { legend.tabIndex = -1; legend.focus({ preventScroll: true }); }
