@@ -1,6 +1,12 @@
-/* Subtle hand-drawn marker underline for selected hero text. */
-.marker-text{position:relative;display:inline-block;isolation:isolate;padding-bottom:.12em}
-.marker-text__svg{position:absolute;left:-.025em;bottom:-.1em;width:calc(100% + .05em);height:.24em;overflow:visible;pointer-events:none}
-.marker-text__svg path{fill:none;stroke:var(--accent,currentColor);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 850ms cubic-bezier(.2,.7,.2,1)}
-.marker-text--visible .marker-text__svg path{stroke-dashoffset:0}
-@media(prefers-reduced-motion:reduce){.marker-text__svg path{stroke-dashoffset:0;transition:none}}
+/* Faithful marker strokes: the SVG geometry is generated from each marked text range. */
+.marker-text-root{position:relative;isolation:isolate}
+.marker-text-root [data-mark]{position:relative;color:inherit;text-decoration:none;background:transparent}
+.marker-layer{position:absolute;top:0;left:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.marker-layer-under{z-index:0}
+.marker-layer-over{z-index:2}
+.marker-text-root [data-mark]{z-index:1}
+.marker-text-root [data-mark="circle"],.marker-text-root [data-mark="box"]{white-space:nowrap}
+.marker-replay{display:inline-flex;align-items:center;gap:.4rem;margin-top:.65rem;padding:.3rem .5rem;border:0;background:transparent;color:inherit;font:inherit;font-size:.8rem;opacity:.65;cursor:pointer}
+.marker-replay:hover,.marker-replay:focus-visible{opacity:1;text-decoration:underline}
+.marker-replay[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.marker-layer path{transition:none!important}}
